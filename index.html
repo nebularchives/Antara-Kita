@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antara Kita</title>
+<meta name="claude:search" content="Game kartu pertanyaan untuk ngobrol dari hati ke hati. Masukkan nama pemain, kocok dadu, lalu buka kartu topik secara bergiliran. Tampilan kartu merah bergerigi seperti perangko.">
+<link href="https://fonts.googleapis.com/css2?family=Sacramento&family=League+Spartan:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#bd0a36;--paper:#f1eeeb;--bg:#f8dfe3;--ink:#3b0a16;--line:#d5cfcc;box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#26070f;--ink:#f8dfe3;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#26070f;--ink:#f8dfe3;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.4 "League Spartan",system-ui,sans-serif;text-align:center}
+main{max-width:560px;margin:auto;padding:20px 16px 40px}
+h1{font:400 3.4rem/1.1 Sacramento,cursive;margin:0 0 12px}
+.card{position:relative;background:var(--red);padding:20px;border-radius:10px;aspect-ratio:7/5;margin:14px 0}
+.card::before{content:"";position:absolute;inset:14px;background:radial-gradient(circle,var(--red) 9px,transparent 10px) -14px -14px/28px 28px}
+.face{position:relative;height:100%;background:linear-gradient(45deg,transparent 49.6%,var(--line) 50%,transparent 50.4%),linear-gradient(-45deg,transparent 49.6%,var(--line) 50%,transparent 50.4%),var(--paper);background-size:44px 44px;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px 18px;color:var(--red);overflow:auto}
+.q{font-weight:700;font-size:clamp(1.05rem,4.6vw,1.55rem);margin:auto 0;text-wrap:balance}
+.sig{font:1.4rem Sacramento,cursive}
+.flip{animation:flip .5s}
+@keyframes flip{from{transform:rotateY(90deg)}}
+@media(prefers-reduced-motion:reduce){.flip{animation:none}}
+button,input,textarea{font:inherit;border-radius:99px;border:2px solid var(--red);padding:10px 18px}
+input,textarea{background:var(--paper);color:#3b0a16;min-width:0}
+button{background:var(--red);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0;align-items:center}
+.chip{padding:6px 14px;font-size:.95rem}
+.on{background:var(--red);color:#fff;border-radius:99px;padding:6px 14px}
+.off{opacity:.6;padding:6px 10px}
+#dice{font-size:2.4rem;width:96px;height:96px;border-radius:20px;background:var(--paper);color:var(--red)}
+textarea{width:100%;height:160px;border-radius:14px;font-weight:400}
+details{margin-top:24px}summary{cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Antara Kita</h1>
+
+<section id="setup">
+<p>A space to talk. Siapa aja yang main?</p>
+<div class="row"><input id="name" placeholder="Nama pemain" maxlength="20" aria-label="Nama pemain"><button id="add">Tambah</button></div>
+<div class="row" id="list"></div>
+<div class="row"><button id="start" disabled>Mulai main (min. 2 orang)</button></div>
+<details><summary>Aturan main</summary><p>Tentukan partner bicara dan urutan, kocok dadu, buka kartu sesuai nomor, jawab dari hati ke hati. Enjoy and repeat.</p></details>
+<details><summary>Edit daftar pertanyaan</summary>
+<p>Satu baris satu pertanyaan. Boleh tempel semua 200 pertanyaanmu di sini.</p>
+<textarea id="deck" aria-label="Daftar pertanyaan"></textarea>
+<div class="row"><button id="save">Simpan pertanyaan</button></div><p id="msg" role="status"></p></details>
+</section>
+
+<section id="game" hidden>
+<div class="row" id="turns"></div>
+<div class="card" id="card"><div class="face" aria-live="polite"><p class="q" id="q"></p><span class="sig">Antara Kita</span></div></div>
+<p id="info"></p>
+<div class="row"><button id="dice" aria-label="Kocok dadu">🎲</button></div>
+<div class="row"><button id="next" class="alt">Giliran berikutnya</button><button id="back" class="alt">Ubah pemain</button></div>
+</section>
+</main>
+<script>
+const DEF=`hal apa tentang dirimu yang sering disalahpahami orang?
+pernah bohong demi jaga perasaan orang? gimana rasanya sekarang?
+kebiasaan buruk yang kamu tau harusnya dihentikan tapi belum bisa?
+hal kecil yang bisa bikin kamu langsung ilfeel sama orang?
+pernah ngerasa "aku capek jadi versi diriku yang sekarang"?
+menurut kamu, lebih penting jujur atau baik?
+menurut kamu, apa semua orang pantas mendapatkan kesempatan kedua?
+lebih nyesel nyoba lalu gagal atau ngga pernah nyoba?
+kalau "toxic" itu subjektif, kapan seseorang layak disebut toxic?
+menurut kamu, dewasa itu soal umur, pengalaman, atau pilihan?
+moment paling "aku belajar sesuatu tentang diriku sendiri"
+pernah gak ngerasa sendirian padahal lagi rame?
+keputusan kecil apa yang ternyata ngaruh besar di hidupmu?
+kapan terakhir kali kamu ngerasa bangga sama diri sendiri?
+hal apa yang pengen banget kamu denger dari orang lain?
+apa yang bikin kamu ngerasa aman sama seseorang?
+kalau bisa ngobrol sama dirimu 5 tahun lalu, mau bilang apa?
+apa mimpi yang jarang kamu ceritain?
+cara kamu pengen dihibur pas lagi sedih itu gimana?
+kenangan masa kecil yang masih sering keinget?
+apa yang lagi kamu syukuri akhir-akhir ini?
+sifat orang tua yang ternyata nurun ke kamu?
+menurut kamu, teman yang baik itu yang kayak gimana?
+hal apa yang dulu penting banget, sekarang udah biasa aja?
+apa kesan pertamamu ke orang di depanmu?
+satu hal yang pengen kamu coba tahun depan?`.split('\n');
+const $=id=>document.getElementById(id);
+let players=[],deck=DEF,used=[],turn=0,busy=false;
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+players=store('ak-p')||[];deck=store('ak-d')||DEF;$('deck').value=deck.join('\n');
+function drawList(){
+  $('list').replaceChildren(...players.map((p,i)=>{const b=document.createElement('button');b.className='chip alt';b.textContent=p+' ✕';b.setAttribute('aria-label','Hapus '+p);b.onclick=()=>{players.splice(i,1);drawList()};return b}));
+  $('start').disabled=players.length<2;$('start').textContent=players.length<2?'Mulai main (min. 2 orang)':'Mulai main';store('ak-p',players);
+}
+function add(){const v=$('name').value.trim();if(v){players.push(v);$('name').value='';drawList()}$('name').focus()}
+function drawTurns(){
+  $('turns').replaceChildren(...players.map((p,i)=>{const s=document.createElement('span');s.className=i===turn?'on':'off';s.textContent=p;return s}));
+}
+function face(t){$('q').textContent=t}
+function ready(){drawTurns();face('Giliran '+players[turn]+', kocok dadunya!');$('info').textContent=deck.length-used.length+' kartu tersisa';$('dice').textContent='🎲';$('dice').disabled=false}
+function roll(){
+  if(busy)return;busy=true;$('dice').disabled=true;
+  if(used.length>=deck.length)used=[];
+  const left=deck.map((_,i)=>i).filter(i=>!used.includes(i));
+  let n=0;const t=setInterval(()=>{
+    const i=left[Math.random()*left.length|0];$('dice').textContent=i+1;
+    if(++n>12){clearInterval(t);used.push(i);face(deck[i]);$('info').textContent='Kartu nomor '+(i+1)+', dijawab '+players[turn];
+      const c=$('card');c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');busy=false}
+  },70);
+}
+$('add').onclick=add;$('name').onkeydown=e=>{if(e.key==='Enter')add()};
+$('start').onclick=()=>{turn=0;$('setup').hidden=true;$('game').hidden=false;ready()};
+$('dice').onclick=roll;
+$('next').onclick=()=>{if(busy)return;turn=(turn+1)%players.length;ready()};
+$('back').onclick=()=>{if(busy)return;$('game').hidden=true;$('setup').hidden=false};
+$('save').onclick=()=>{const l=$('deck').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!l.length){$('msg').textContent='Isi minimal satu pertanyaan dulu.';return}deck=l;used=[];store('ak-d',l);$('msg').textContent=l.length+' pertanyaan disimpan.'};
+drawList();
+</script>
+</body>
+</html>
