@@ -15,7 +15,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.4 "League Sp
 main{max-width:560px;margin:auto;padding:20px 16px 40px}
 h1{font:400 3.4rem/1.1 Sacramento,cursive;margin:0 0 12px}
 .card{position:relative;background:var(--red);padding:20px;border-radius:10px;aspect-ratio:7/5;margin:14px 0}
-.card::before{content:"";position:absolute;inset:14px;background:radial-gradient(circle,var(--red) 9px,transparent 10px) -14px -14px/28px 28px}
+.card::after{content:"";position:absolute;inset:20px;z-index:1;pointer-events:none;background:
+radial-gradient(circle at 50% 0,var(--red) 11px,transparent 11.5px) top/30px 12px round no-repeat,
+radial-gradient(circle at 50% 100%,var(--red) 11px,transparent 11.5px) bottom/30px 12px round no-repeat,
+radial-gradient(circle at 0 50%,var(--red) 11px,transparent 11.5px) left/12px 30px no-repeat round,
+radial-gradient(circle at 100% 50%,var(--red) 11px,transparent 11.5px) right/12px 30px no-repeat round}
 .face{position:relative;height:100%;background:var(--paper);margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px 18px;color:var(--red);overflow:auto}
 .q{font-weight:700;font-size:clamp(1.05rem,4.6vw,1.55rem);margin:auto 0;text-wrap:balance}
 .sig{font:1.4rem Sacramento,cursive}
